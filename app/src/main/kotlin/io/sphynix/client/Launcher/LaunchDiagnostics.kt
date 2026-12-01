@@ -35,7 +35,7 @@ object LaunchDiagnostics {
         val app = context.applicationContext
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { t, e ->
-            try { if (e !is android.util.SuperNotCalledException) saveFailure(app, "Uncaught exception on ${t.name}", e) } catch (_: Throwable) {}
+            try { if (e.javaClass.simpleName != "SuperNotCalledException") saveFailure(app, "Uncaught exception on ${t.name}", e) } catch (_: Throwable) {}
             previous?.uncaughtException(t, e)
         }
     }
