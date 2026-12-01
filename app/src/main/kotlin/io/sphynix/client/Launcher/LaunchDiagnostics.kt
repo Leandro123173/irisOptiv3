@@ -23,7 +23,7 @@ object LaunchDiagnostics {
     data class CrashReport(val file: File, val reason: String)
 
     private val timeFmt = SimpleDateFormat("HH:mm:ss.SSS", Locale.US)
-    private val fileFmt = SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.US)
+    private val fileFmt = SimpleDateFormat("yyyy-MM-dd_HH-mm-ss-SSS", Locale.US)
     private val lock = Any()
     private val _entries = MutableStateFlow<List<Entry>>(emptyList())
     val entries: StateFlow<List<Entry>> = _entries
@@ -35,7 +35,7 @@ object LaunchDiagnostics {
         val app = context.applicationContext
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { t, e ->
-            try { saveFailure(app, "Uncaught exception on ${t.name}", e) } catch (_: Throwable) {}
+            try { if (e !is android.util.SuperNotCalledException) saveFailure(app, "Uncaught exception on ${t.name}", e) } catch (_: Throwable) {}
             previous?.uncaughtException(t, e)
         }
     }
