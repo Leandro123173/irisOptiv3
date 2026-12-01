@@ -21,7 +21,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download base -p 'IriOptic_1_0.apk'
+          gh release download Base -p '*.apk' -O IriOptic_1_0.apk
           chmod +x tools/*.sh
           tools/extract-game-classes.sh IriOptic_1_0.apk
       - name: Compilar
