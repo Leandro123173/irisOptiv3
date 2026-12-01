@@ -36,6 +36,7 @@ class MinecraftActivity : MainActivity() {
 
     private var gameManager: GamePackageManager? = null
     private var launchReady = false
+    private var superCalled = false
     private var exitDialogShowing = false
     private var zoomFromKey = false
     private val launchHandler = Handler(Looper.getMainLooper())
@@ -106,6 +107,7 @@ class MinecraftActivity : MainActivity() {
             LaunchDiagnostics.record(app, "Starting Minecraft")
             ComposeOverlay.attach(this)
             super.onCreate(savedInstanceState)
+            superCalled = true
             installVulkanBootSurfaceObserver()
             ExternalInputMonitor.start(app)
             announceImport(intent)
@@ -119,6 +121,9 @@ class MinecraftActivity : MainActivity() {
         } catch (t: Throwable) {
             Log.e(TAG, "Failed to initialize game", t)
             LaunchDiagnostics.saveFailure(app, "Minecraft initialization failed", t)
+            if (!superCalled) {
+                try { super.onCreate(savedInstanceState) } catch (_: Throwable) {}
+            }
             Toast.makeText(this, "Failed to load game: ${t.message}", Toast.LENGTH_LONG).show()
             finish()
         }
